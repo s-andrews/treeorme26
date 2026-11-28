@@ -16,6 +16,24 @@ function setScore(score) {
   gauge.style.setProperty('--score', score);
 }
 
+function settlingScore(target, elapsed, sweep) {
+  if (target === 0) return 0;
+
+  // Follow the regular sweep through the first half of the distance.
+  const halfway = target / 2;
+  const angle = Math.acos(1 - halfway / 50);
+  const halfwayTime = angle * sweep / Math.PI;
+  if (elapsed <= halfwayTime) {
+    return 50 - 50 * Math.cos(elapsed * Math.PI / sweep);
+  }
+
+  // Match the speed at halfway and reduce it to zero at the target.
+  const speed = 50 * Math.PI / sweep * Math.sin(angle);
+  const brakeTime = 3 * halfway / speed;
+  const progress = Math.min(1, (elapsed - halfwayTime) / brakeTime);
+  return target - halfway * (1 - progress) ** 3;
+}
+
 function sweepPointer(signal, getTarget) {
   const sweep = 2500;
   const leadIn = sweep / 2;
@@ -46,12 +64,12 @@ function sweepPointer(signal, getTarget) {
       // Start the final leg at the left endpoint after at least three round trips.
       if (settleStart === undefined && cycles >= 3 && cycles > completedCycles) {
         target = getTarget();
-        if (target !== undefined) settleStart = now;
+        if (target !== undefined) settleStart = leadIn + cycles * cycle;
       }
       completedCycles = cycles;
 
       if (settleStart !== undefined) {
-        const score = Math.min(target, (now - settleStart) * 100 / sweep);
+        const score = settlingScore(target, elapsed - settleStart, sweep);
         setScore(score);
         if (score === target) {
           finish();
