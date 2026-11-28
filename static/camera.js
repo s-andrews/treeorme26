@@ -8,6 +8,8 @@ const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const gauge = document.querySelector('.score-gauge');
 const modelMessage = document.querySelector('#model-message');
+const modelDots = document.querySelector('#model-dots');
+const modelDotSlots = [...modelDots.children];
 const modelAnnouncement = document.querySelector('#model-announcement');
 const narrowScreen = window.matchMedia('(max-width: 42rem)');
 const tabList = document.querySelector('.panel-tabs');
@@ -64,21 +66,34 @@ function setScore(score) {
   gauge.style.setProperty('--score', score);
 }
 
-function setModelMessage(message) {
+function setModelMessage(message, onTyped) {
   clearInterval(messageTyping);
   const testing = message === 'Testing';
-  modelAnnouncement.textContent = testing ? 'Testing...' : message;
+  const fullMessage = testing ? 'Testing...' : message;
+  modelAnnouncement.textContent = fullMessage;
+  modelDots.hidden = true;
   modelMessage.textContent = '';
   let step = 0;
   messageTyping = setInterval(() => {
     step += 1;
-    if (step <= message.length) {
-      modelMessage.textContent = message.slice(0, step);
-      if (!testing && step === message.length) clearInterval(messageTyping);
-    } else {
-      // Hold all three dots briefly before clearing and typing them again.
-      const dots = Math.min(3, (step - message.length) % 9);
-      modelMessage.textContent = message + '.'.repeat(dots);
+    if (step <= fullMessage.length) {
+      modelMessage.textContent = fullMessage.slice(0, step);
+      if (!testing && step === fullMessage.length) {
+        clearInterval(messageTyping);
+        onTyped?.();
+      }
+    }
+    const loopStart = fullMessage.length + 6;
+    if (testing && step >= loopStart) {
+      // Switch from the complete centered line to fixed dot slots on the first clear.
+      const dots = Math.min(3, (step - loopStart) % 9);
+      modelDotSlots.forEach((dot, index) => {
+        dot.style.visibility = index < dots ? 'visible' : 'hidden';
+      });
+      if (modelDots.hidden) {
+        modelMessage.textContent = message;
+        modelDots.hidden = false;
+      }
     }
   }, 110);
 }
@@ -264,8 +279,9 @@ capture.addEventListener('click', async () => {
     document.querySelector('#result-confidence').textContent = `${displayedConfidence}%`;
     document.querySelector('#result-prediction').textContent =
       prediction.label === 'Christmas tree' ? 'Christmas Tree' : prediction.label;
-    setModelMessage('Finished!');
-    result.hidden = false;
+    setModelMessage('Finished!', () => {
+      result.hidden = false;
+    });
     status.textContent = '';
   } catch (error) {
     if (request === controller) {
