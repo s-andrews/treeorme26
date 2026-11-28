@@ -1,0 +1,127 @@
+﻿const video = document.querySelector('#preview');
+const frame = document.querySelector('#frame');
+const placeholder = document.querySelector('#placeholder');
+const start = document.querySelector('#start');
+const capture = document.querySelector('#capture');
+const stop = document.querySelector('#stop');
+const status = document.querySelector('#status');
+const result = document.querySelector('#result');
+
+let stream;
+let cameraAttempt;
+let request;
+
+function closeCamera() {
+  cameraAttempt = undefined;
+  request?.abort();
+  request = undefined;
+  stream?.getTracks().forEach(track => track.stop());
+  stream = undefined;
+  video.srcObject = null;
+  video.hidden = frame.hidden = capture.hidden = stop.hidden = result.hidden = true;
+  placeholder.hidden = start.hidden = false;
+  start.disabled = false;
+  capture.disabled = false;
+  capture.textContent = 'Take photo';
+  status.textContent = '';
+}
+
+start.addEventListener('click', async () => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    status.textContent = 'Camera access requires a supported browser on localhost or HTTPS.';
+    return;
+  }
+
+  start.disabled = true;
+  const attempt = Symbol();
+  cameraAttempt = attempt;
+  status.textContent = 'Waiting for camera access…';
+  try {
+    const openedStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 } },
+      audio: false,
+    });
+    if (cameraAttempt !== attempt) {
+      openedStream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    stream = openedStream;
+    stream.getVideoTracks().forEach(track =>
+      track.addEventListener('ended', () => {
+        closeCamera();
+        status.textContent = 'The camera disconnected.';
+      }),
+    );
+    video.srcObject = stream;
+    await video.play();
+    if (cameraAttempt !== attempt) return;
+    video.hidden = capture.hidden = stop.hidden = false;
+    start.hidden = placeholder.hidden = true;
+    status.textContent = '';
+  } catch (error) {
+    if (cameraAttempt !== attempt) return;
+    closeCamera();
+    status.textContent = error.name === 'NotAllowedError'
+      ? 'Camera access was denied. Allow access in your browser and try again.'
+      : 'The camera could not be started. Check that a camera is connected and available.';
+  } finally {
+    if (cameraAttempt === attempt) start.disabled = false;
+  }
+});
+
+capture.addEventListener('click', async () => {
+  if (!frame.hidden) {
+    frame.hidden = result.hidden = true;
+    video.hidden = false;
+    capture.textContent = 'Take photo';
+    status.textContent = '';
+    return;
+  }
+  if (!video.videoWidth || !stream) return;
+
+  capture.disabled = true;
+  result.hidden = true;
+  status.textContent = 'Classifying photo…';
+  const controller = new AbortController();
+  request = controller;
+
+  try {
+    const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+    frame.width = Math.round(video.videoWidth * scale);
+    frame.height = Math.round(video.videoHeight * scale);
+    frame.getContext('2d').drawImage(video, 0, 0, frame.width, frame.height);
+    video.hidden = true;
+    frame.hidden = false;
+
+    const blob = await new Promise(resolve => frame.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!blob) throw new Error('The photo could not be captured.');
+    const data = new FormData();
+    data.append('image', blob, 'webcam.jpg');
+    const response = await fetch('/predict', {
+      method: 'POST', body: data, signal: controller.signal,
+    });
+    const prediction = await response.json();
+    if (!response.ok) throw new Error(prediction.error || 'The photo could not be classified.');
+    if (request !== controller) return;
+    document.querySelector('#label').textContent = prediction.label;
+    document.querySelector('#confidence').textContent = `${prediction.confidence}% confidence`;
+    result.hidden = false;
+    status.textContent = '';
+  } catch (error) {
+    if (request === controller) {
+      status.textContent = error instanceof TypeError
+        ? 'Could not reach the classifier. Check that TreeOrMe is running and try again.'
+        : error.message;
+    }
+  } finally {
+    if (request === controller) {
+      request = undefined;
+      capture.disabled = false;
+      capture.textContent = 'Retake photo';
+    }
+  }
+});
+
+stop.addEventListener('click', closeCamera);
+window.addEventListener('pagehide', closeCamera);
+
