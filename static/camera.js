@@ -61,8 +61,8 @@ function sweepPointer(signal, getTarget) {
       const phase = sweepTime % cycle;
       const cycles = Math.floor(sweepTime / cycle);
 
-      // Start the final leg at the left endpoint after at least three round trips.
-      if (settleStart === undefined && cycles >= 3 && cycles > completedCycles) {
+      // Start the final leg at the left endpoint after at least two round trips.
+      if (settleStart === undefined && cycles >= 2 && cycles > completedCycles) {
         target = getTarget();
         if (target !== undefined) settleStart = leadIn + cycles * cycle;
       }
@@ -187,8 +187,7 @@ capture.addEventListener('click', async () => {
     targetScore = prediction.label === 'Person' ? prediction.confidence : 100 - prediction.confidence;
     await pointerFinished;
     if (request !== controller) return;
-    document.querySelector('#label').textContent = prediction.label;
-    document.querySelector('#confidence').textContent = `${prediction.confidence}% confidence`;
+    result.textContent = `I'm ${prediction.confidence}% confident this is a ${prediction.label.toLowerCase()}`;
     result.hidden = false;
     status.textContent = '';
   } catch (error) {

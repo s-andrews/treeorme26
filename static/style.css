@@ -83,7 +83,5 @@ button.secondary { background: transparent; border-color: var(--yellow); color: 
 button:disabled { opacity: .65; cursor: default; }
 button:focus-visible { outline: 3px solid var(--light-yellow); outline-offset: 3px; }
 #status:empty { margin: 0; }
-.result { margin-top: 1rem; }
-.result h2 { margin: 0; font: 700 2rem Georgia, serif; }
-.result p { margin: .35rem 0 0; color: var(--yellow); }
+.result { margin: 1rem 0 0; }
 
