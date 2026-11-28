@@ -182,6 +182,7 @@ function closeCamera() {
   stream = undefined;
   video.srcObject = null;
   video.hidden = frame.hidden = capture.hidden = stop.hidden = result.hidden = true;
+  resultSharing.reset();
   placeholder.hidden = start.hidden = false;
   start.disabled = false;
   capture.disabled = false;
@@ -236,6 +237,7 @@ start.addEventListener('click', async () => {
 capture.addEventListener('click', async () => {
   if (!frame.hidden) {
     frame.hidden = result.hidden = true;
+    resultSharing.reset();
     video.hidden = false;
     capture.textContent = 'Test Photo';
     status.textContent = '';
@@ -277,10 +279,11 @@ capture.addEventListener('click', async () => {
     if (request !== controller) return;
     const displayedConfidence = ((prediction.confidence - 50) * 2).toFixed(1);
     document.querySelector('#result-confidence').textContent = `${displayedConfidence}%`;
-    document.querySelector('#result-prediction').textContent =
-      prediction.label === 'Christmas tree' ? 'Christmas Tree' : prediction.label;
+    const displayedLabel = prediction.label === 'Christmas tree' ? 'Christmas Tree' : prediction.label;
+    document.querySelector('#result-prediction').textContent = displayedLabel;
     setModelMessage('Finished!', () => {
       result.hidden = false;
+      resultSharing.prepare(frame, targetScore, displayedConfidence, displayedLabel);
     });
     status.textContent = '';
   } catch (error) {

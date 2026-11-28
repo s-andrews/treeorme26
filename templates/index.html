@@ -6,6 +6,7 @@
   <title>TreeOrMe</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Share+Tech+Mono&amp;display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='share-result.js') }}"></script>
   <script defer src="{{ url_for('static', filename='camera.js') }}"></script>
 </head>
 <body>
@@ -60,6 +61,12 @@
           <strong id="result-prediction"></strong>
         </p>
       </section>
+    </div>
+    <div id="result-actions" class="result-actions"
+         data-background="{{ url_for('static', filename='images/sonic_background.png') }}" hidden>
+      <button id="share-result" type="button" hidden>Share Result</button>
+      <button id="download-result" type="button" hidden disabled>Download Image</button>
+      <p id="share-status" role="status"></p>
     </div>
   </main>
 </body>

@@ -138,6 +138,15 @@ button:focus-visible { outline: 3px solid var(--light-yellow); outline-offset: 3
   animation: reveal-result 1.25s ease-in-out both;
 }
 .result strong { font-size: 1.22em; font-weight: 400; }
+.result-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+}
+#share-status { flex-basis: 100%; margin: 0; text-align: center; }
+#share-status:empty { display: none; }
 @keyframes reveal-result {
   from { transform: scale(0); }
   to { transform: scale(1); }
