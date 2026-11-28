@@ -8,7 +8,7 @@ const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const gauge = document.querySelector('.score-gauge');
 const modelMessage = document.querySelector('#model-message');
-const modelDots = document.querySelector('#model-dots');
+const modelAnnouncement = document.querySelector('#model-announcement');
 const narrowScreen = window.matchMedia('(max-width: 42rem)');
 const tabList = document.querySelector('.panel-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
@@ -18,6 +18,7 @@ let stream;
 let cameraAttempt;
 let request;
 let activePanel = 0;
+let messageTyping;
 
 function selectPanel(index, focus = false) {
   activePanel = index;
@@ -64,9 +65,25 @@ function setScore(score) {
 }
 
 function setModelMessage(message) {
-  modelMessage.textContent = message;
-  modelDots.hidden = message !== 'Testing';
+  clearInterval(messageTyping);
+  const testing = message === 'Testing';
+  modelAnnouncement.textContent = testing ? 'Testing...' : message;
+  modelMessage.textContent = '';
+  let step = 0;
+  messageTyping = setInterval(() => {
+    step += 1;
+    if (step <= message.length) {
+      modelMessage.textContent = message.slice(0, step);
+      if (!testing && step === message.length) clearInterval(messageTyping);
+    } else {
+      // Hold all three dots briefly before clearing and typing them again.
+      const dots = Math.min(3, (step - message.length) % 9);
+      modelMessage.textContent = message + '.'.repeat(dots);
+    }
+  }, 110);
 }
+
+setModelMessage('Model Ready');
 
 function settlingScore(target, elapsed, sweep) {
   if (target === 0) return 0;

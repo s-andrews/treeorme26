@@ -89,13 +89,12 @@ h1 {
   font: 400 clamp(.75rem, 7cqi, 1.9rem)/1 'Share Tech Mono', monospace;
   white-space: nowrap;
 }
-#model-dots { animation: model-dots 1.25s steps(3, end) infinite; }
-@keyframes model-dots {
-  from { clip-path: inset(0 100% 0 0); }
-  75%, to { clip-path: inset(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #model-dots { animation: none; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .score-pointer {
   position: absolute;

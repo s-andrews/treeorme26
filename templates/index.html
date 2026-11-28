@@ -45,8 +45,9 @@
         <div class="score-gauge">
           <img src="{{ url_for('static', filename='images/score_scale.png') }}"
                alt="Game-show score scale" width="1254" height="1254">
-          <p class="model-display" role="status">
-            <span id="model-message">Model Ready</span><span id="model-dots" aria-hidden="true" hidden>...</span>
+          <p class="model-display">
+            <span id="model-message" aria-hidden="true">Model Ready</span>
+            <span id="model-announcement" class="visually-hidden" role="status">Model Ready</span>
           </p>
           <div class="score-pointer" aria-hidden="true">
             <img src="{{ url_for('static', filename='images/pointer.png') }}"
