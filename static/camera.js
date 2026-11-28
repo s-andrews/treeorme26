@@ -7,10 +7,55 @@ const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const gauge = document.querySelector('.score-gauge');
+const narrowScreen = window.matchMedia('(max-width: 42rem)');
+const tabList = document.querySelector('.panel-tabs');
+const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
 
 let stream;
 let cameraAttempt;
 let request;
+let activePanel = 0;
+
+function selectPanel(index, focus = false) {
+  activePanel = index;
+  if (!narrowScreen.matches) return;
+
+  tabs.forEach((tab, position) => {
+    const selected = position === index;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    panels[position].hidden = !selected;
+  });
+  if (focus) tabs[index].focus();
+}
+
+function updatePanelLayout() {
+  tabList.hidden = !narrowScreen.matches;
+  panels.forEach((panel, index) => {
+    if (narrowScreen.matches) {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabs[index].id);
+    } else {
+      panel.removeAttribute('role');
+      panel.removeAttribute('aria-labelledby');
+      panel.hidden = false;
+    }
+  });
+  selectPanel(activePanel);
+}
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectPanel(index));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : 1 - index;
+    selectPanel(next, true);
+  });
+});
+narrowScreen.addEventListener('change', updatePanelLayout);
+updatePanelLayout();
 
 function setScore(score) {
   gauge.style.setProperty('--score', score);
@@ -100,7 +145,7 @@ function closeCamera() {
   placeholder.hidden = start.hidden = false;
   start.disabled = false;
   capture.disabled = false;
-  capture.textContent = 'Take photo';
+  capture.textContent = 'Test Photo';
   status.textContent = '';
 }
 
@@ -113,7 +158,7 @@ start.addEventListener('click', async () => {
   start.disabled = true;
   const attempt = Symbol();
   cameraAttempt = attempt;
-  status.textContent = 'Waiting for camera access…';
+  status.textContent = 'Waiting for Camera...';
   try {
     const openedStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 } },
@@ -128,6 +173,7 @@ start.addEventListener('click', async () => {
       track.addEventListener('ended', () => {
         closeCamera();
         status.textContent = 'The camera disconnected.';
+        selectPanel(0);
       }),
     );
     video.srcObject = stream;
@@ -151,7 +197,7 @@ capture.addEventListener('click', async () => {
   if (!frame.hidden) {
     frame.hidden = result.hidden = true;
     video.hidden = false;
-    capture.textContent = 'Take photo';
+    capture.textContent = 'Test Photo';
     status.textContent = '';
     setScore(50);
     return;
@@ -160,7 +206,6 @@ capture.addEventListener('click', async () => {
 
   capture.disabled = true;
   result.hidden = true;
-  status.textContent = 'Classifying photo…';
   const controller = new AbortController();
   request = controller;
   let targetScore;
@@ -173,6 +218,7 @@ capture.addEventListener('click', async () => {
     frame.getContext('2d').drawImage(video, 0, 0, frame.width, frame.height);
     video.hidden = true;
     frame.hidden = false;
+    selectPanel(1, true);
 
     const blob = await new Promise(resolve => frame.toBlob(resolve, 'image/jpeg', 0.9));
     if (!blob) throw new Error('The photo could not be captured.');
@@ -187,14 +233,17 @@ capture.addEventListener('click', async () => {
     targetScore = prediction.label === 'Person' ? prediction.confidence : 100 - prediction.confidence;
     await pointerFinished;
     if (request !== controller) return;
-    document.querySelector('#result-confidence').textContent = `${prediction.confidence}%`;
-    document.querySelector('#result-prediction').textContent = prediction.label.toLowerCase();
+    const displayedConfidence = ((prediction.confidence - 50) * 2).toFixed(1);
+    document.querySelector('#result-confidence').textContent = `${displayedConfidence}%`;
+    document.querySelector('#result-prediction').textContent =
+      prediction.label === 'Christmas tree' ? 'Christmas Tree' : prediction.label;
     result.hidden = false;
     status.textContent = '';
   } catch (error) {
     if (request === controller) {
       controller.abort();
       setScore(50);
+      selectPanel(0, true);
       status.textContent = error instanceof TypeError
         ? 'Could not reach the classifier. Check that TreeOrMe is running and try again.'
         : error.message;
@@ -203,7 +252,7 @@ capture.addEventListener('click', async () => {
     if (request === controller) {
       request = undefined;
       capture.disabled = false;
-      capture.textContent = 'Retake photo';
+      capture.textContent = 'Try Again';
     }
   }
 });

@@ -17,36 +17,45 @@
     <div class="title-banner">
       <h1>TreeOrMe</h1>
     </div>
-    <p>Christmas tree or person? Take a photo to find out.</p>
   </header>
   <main>
-    <section class="camera" aria-label="Webcam">
-      <div class="viewfinder">
-        <video id="preview" autoplay playsinline muted hidden aria-label="Live camera preview"></video>
-        <canvas id="frame" hidden aria-label="Captured photo" role="img"></canvas>
-        <p id="placeholder">Your camera is off</p>
-      </div>
-      <div class="controls">
-        <button id="start" type="button">Enable camera</button>
-        <button id="capture" type="button" hidden>Take photo</button>
-        <button id="stop" class="secondary" type="button" hidden>Turn camera off</button>
-      </div>
-      <p id="status" role="status"></p>
-    </section>
-    <section class="score" aria-label="Score">
-      <div class="score-gauge">
-        <img src="{{ url_for('static', filename='images/score_scale.png') }}"
-             alt="Game-show score scale" width="1254" height="1254">
-        <div class="score-pointer" aria-hidden="true">
-          <img src="{{ url_for('static', filename='images/pointer.png') }}"
-               alt="" width="2172" height="724">
+    <div class="panel-tabs" role="tablist" aria-label="TreeOrMe steps" hidden>
+      <button id="camera-tab" type="button" role="tab" aria-controls="camera-panel" aria-selected="true">1. Take a Photo</button>
+      <button id="test-tab" type="button" role="tab" aria-controls="test-panel" aria-selected="false" tabindex="-1">2. Test if it's a Tree or a Person</button>
+    </div>
+    <div class="panel" id="camera-panel">
+      <h2 class="panel-title">1. Take a Photo</h2>
+      <section class="camera" aria-label="Webcam">
+        <div class="viewfinder">
+          <video id="preview" autoplay playsinline muted hidden aria-label="Live camera preview"></video>
+          <canvas id="frame" hidden aria-label="Captured photo" role="img"></canvas>
+          <p id="placeholder">Your camera is off</p>
         </div>
-      </div>
-      <p id="result" class="result" aria-live="polite" hidden>
-        I'm <strong id="result-confidence"></strong> confident this is a
-        <strong id="result-prediction"></strong>
-      </p>
-    </section>
+        <div class="controls">
+          <button id="start" type="button">Start Camera</button>
+          <button id="capture" type="button" hidden>Test Photo</button>
+          <button id="stop" class="secondary" type="button" hidden>Turn Camera Off</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+    </div>
+    <div class="panel" id="test-panel">
+      <h2 class="panel-title">2. Test if it's a Tree or a Person</h2>
+      <section class="score" aria-label="Score">
+        <div class="score-gauge">
+          <img src="{{ url_for('static', filename='images/score_scale.png') }}"
+               alt="Game-show score scale" width="1254" height="1254">
+          <div class="score-pointer" aria-hidden="true">
+            <img src="{{ url_for('static', filename='images/pointer.png') }}"
+                 alt="" width="2172" height="724">
+          </div>
+        </div>
+        <p id="result" class="result" aria-live="polite" hidden>
+          I'm <strong id="result-confidence"></strong> confident this is a
+          <strong id="result-prediction"></strong>
+        </p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

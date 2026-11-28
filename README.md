@@ -11,7 +11,7 @@ From the repository root in PowerShell, use the supplied Python 3.13 virtual env
 .\venv\Scripts\python.exe app.py
 ```
 
-Open [TreeOrMe on localhost](http://localhost:8000). Select **Enable camera**, grant browser permission and select **Take photo**. Select **Retake photo** to return to the live preview or **Turn camera off** to release the camera. Stop the server with Ctrl+C.
+Open [TreeOrMe on localhost](http://localhost:8000). Select **Start Camera**, grant browser permission and select **Test Photo**. Select **Try Again** to return to the live preview or **Turn Camera Off** to release the camera. Stop the server with Ctrl+C.
 
 The webcam preview stays in the browser. Each captured photo is sent to the Flask server for inference and the app does not save it. The default server listens only on loopback. If you host the app remotely, serve it over HTTPS so visitors can grant camera access.
 
