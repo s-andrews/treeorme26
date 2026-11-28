@@ -31,11 +31,21 @@
         <button id="capture" type="button" hidden>Take photo</button>
         <button id="stop" class="secondary" type="button" hidden>Turn camera off</button>
       </div>
+      <p id="status" role="status"></p>
     </section>
-    <p id="status" role="status"></p>
-    <section id="result" class="result" aria-label="Prediction" aria-live="polite" hidden>
-      <h2 id="label"></h2>
-      <p id="confidence"></p>
+    <section class="score" aria-label="Score">
+      <div class="score-gauge score-gauge--demo">
+        <img src="{{ url_for('static', filename='images/score_scale.png') }}"
+             alt="Game-show score scale" width="1254" height="1254">
+        <div class="score-pointer" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/pointer.png') }}"
+               alt="" width="2172" height="724">
+        </div>
+      </div>
+      <div id="result" class="result" aria-live="polite" hidden>
+        <h2 id="label"></h2>
+        <p id="confidence"></p>
+      </div>
     </section>
   </main>
 </body>

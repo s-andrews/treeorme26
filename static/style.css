@@ -19,7 +19,17 @@ body {
 }
 .brand { padding: clamp(.75rem, 2.5vw, 1.5rem); }
 .brand img { display: block; width: clamp(20rem, 64vw, 31rem); max-width: 100%; height: auto; }
-main { width: min(100% - 2rem, 44rem); margin: 0 auto; padding-bottom: clamp(2rem, 7vw, 5rem); }
+main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: min(100% - 2rem, 68rem);
+  margin: 0 auto;
+  padding-bottom: clamp(2rem, 7vw, 5rem);
+}
+@media (max-width: 42rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+}
 header { margin-bottom: 1.75rem; text-align: center; }
 .title-banner {
   padding: clamp(.35rem, 1vw, .75rem) 1rem;
@@ -37,7 +47,36 @@ h1 {
 }
 header p { padding-inline: 1rem; }
 header p, #status { color: var(--light-yellow); }
-.camera, .result { background: var(--panel-blue); border: 1px solid var(--border-blue); border-radius: 1.25rem; padding: clamp(.75rem, 3vw, 1.25rem); }
+.camera, .score { background: var(--panel-blue); border: 1px solid var(--border-blue); border-radius: 1.25rem; padding: clamp(.75rem, 3vw, 1.25rem); }
+.score { display: grid; align-content: center; justify-items: center; text-align: center; }
+.score-gauge { position: relative; width: min(100%, 52vh); }
+.score-gauge img { display: block; width: 100%; height: auto; }
+.score-pointer {
+  position: absolute;
+  /* Scale pivot in the 1254px square image. Render the pointer at quarter scale. */
+  left: calc(100% * 620 / 1254);
+  top: calc(100% * 887 / 1254);
+  width: calc(100% * 2172 / 4 / 1254);
+  transform-origin: top left;
+  /* Set --score on the gauge to position the pointer when the demo class is removed. */
+  transform: rotate(calc((clamp(0, var(--score, 50), 100) - 100) * 1.8deg));
+  transition: transform .35s ease-in-out;
+  pointer-events: none;
+}
+.score-pointer img {
+  /* Put (208, 337) in the pointer image at the wrapper's rotation origin. */
+  transform: translate(calc(-100% * 208 / 2172), calc(-100% * 337 / 724));
+}
+.score-gauge--demo .score-pointer {
+  animation: score-sweep 2.5s ease-in-out infinite alternate;
+}
+@keyframes score-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-pointer { transition: none; }
+}
 .viewfinder {
   width: min(100%, calc(52vh * 4 / 3));
   aspect-ratio: 4 / 3;
