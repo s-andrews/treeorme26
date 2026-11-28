@@ -64,8 +64,8 @@ header p, #status { color: var(--light-yellow); }
   pointer-events: none;
 }
 .score-pointer img {
-  /* Put (208, 337) in the pointer image at the wrapper's rotation origin. */
-  transform: translate(calc(-100% * 208 / 2172), calc(-100% * 337 / 724));
+  /* Put (207, 377) in the pointer image at the wrapper's rotation origin. */
+  transform: translate(calc(-100% * 207 / 2172), calc(-100% * 377 / 724));
 }
 .score-gauge--demo .score-pointer {
   animation: score-sweep 2.5s ease-in-out infinite alternate;
