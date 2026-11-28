@@ -58,24 +58,12 @@ header p, #status { color: var(--light-yellow); }
   top: calc(100% * 887 / 1254);
   width: calc(100% * 2172 / 4 / 1254);
   transform-origin: top left;
-  /* Set --score on the gauge to position the pointer when the demo class is removed. */
   transform: rotate(calc((clamp(0, var(--score, 50), 100) - 100) * 1.8deg));
-  transition: transform .35s ease-in-out;
   pointer-events: none;
 }
 .score-pointer img {
   /* Put (207, 377) in the pointer image at the wrapper's rotation origin. */
   transform: translate(calc(-100% * 207 / 2172), calc(-100% * 377 / 724));
-}
-.score-gauge--demo .score-pointer {
-  animation: score-sweep 2.5s ease-in-out infinite alternate;
-}
-@keyframes score-sweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-180deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .score-pointer { transition: none; }
 }
 .viewfinder {
   width: min(100%, calc(52vh * 4 / 3));

@@ -6,15 +6,75 @@ const capture = document.querySelector('#capture');
 const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
+const gauge = document.querySelector('.score-gauge');
 
 let stream;
 let cameraAttempt;
 let request;
 
+function setScore(score) {
+  gauge.style.setProperty('--score', score);
+}
+
+function sweepPointer(signal, getTarget) {
+  const sweep = 2500;
+  const leadIn = sweep / 2;
+  const cycle = sweep * 2;
+
+  return new Promise(resolve => {
+    let frameId;
+    let previousTime;
+    let elapsed = 0;
+    let completedCycles = 0;
+    let settleStart;
+    let target;
+
+    function finish() {
+      cancelAnimationFrame(frameId);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+
+    function tick(now) {
+      // Count visible animation time so a background tab cannot skip the sweeps.
+      elapsed += Math.min(50, now - (previousTime ?? now));
+      previousTime = now;
+      const sweepTime = elapsed - leadIn;
+      const phase = sweepTime % cycle;
+      const cycles = Math.floor(sweepTime / cycle);
+
+      // Start the final leg at the left endpoint after at least three round trips.
+      if (settleStart === undefined && cycles >= 3 && cycles > completedCycles) {
+        target = getTarget();
+        if (target !== undefined) settleStart = now;
+      }
+      completedCycles = cycles;
+
+      if (settleStart !== undefined) {
+        const score = Math.min(target, (now - settleStart) * 100 / sweep);
+        setScore(score);
+        if (score === target) {
+          finish();
+          return;
+        }
+      } else if (sweepTime < 0) {
+        setScore(50 - 50 * Math.sin(elapsed / leadIn * Math.PI / 2));
+      } else {
+        setScore(50 - 50 * Math.cos(phase / cycle * 2 * Math.PI));
+      }
+      frameId = requestAnimationFrame(tick);
+    }
+
+    signal.addEventListener('abort', finish, { once: true });
+    frameId = requestAnimationFrame(tick);
+  });
+}
+
 function closeCamera() {
   cameraAttempt = undefined;
   request?.abort();
   request = undefined;
+  setScore(50);
   stream?.getTracks().forEach(track => track.stop());
   stream = undefined;
   video.srcObject = null;
@@ -75,6 +135,7 @@ capture.addEventListener('click', async () => {
     video.hidden = false;
     capture.textContent = 'Take photo';
     status.textContent = '';
+    setScore(50);
     return;
   }
   if (!video.videoWidth || !stream) return;
@@ -84,6 +145,8 @@ capture.addEventListener('click', async () => {
   status.textContent = 'Classifying photo…';
   const controller = new AbortController();
   request = controller;
+  let targetScore;
+  const pointerFinished = sweepPointer(controller.signal, () => targetScore);
 
   try {
     const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
@@ -103,12 +166,17 @@ capture.addEventListener('click', async () => {
     const prediction = await response.json();
     if (!response.ok) throw new Error(prediction.error || 'The photo could not be classified.');
     if (request !== controller) return;
+    targetScore = prediction.label === 'Person' ? prediction.confidence : 100 - prediction.confidence;
+    await pointerFinished;
+    if (request !== controller) return;
     document.querySelector('#label').textContent = prediction.label;
     document.querySelector('#confidence').textContent = `${prediction.confidence}% confidence`;
     result.hidden = false;
     status.textContent = '';
   } catch (error) {
     if (request === controller) {
+      controller.abort();
+      setScore(50);
       status.textContent = error instanceof TypeError
         ? 'Could not reach the classifier. Check that TreeOrMe is running and try again.'
         : error.message;
