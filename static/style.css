@@ -19,15 +19,23 @@ body {
 }
 .brand { padding: clamp(.75rem, 2.5vw, 1.5rem); }
 .brand img { display: block; width: clamp(20rem, 64vw, 31rem); max-width: 100%; height: auto; }
-main { width: min(100% - 2rem, 44rem); margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) 0 clamp(2rem, 7vw, 5rem); }
+main { width: min(100% - 2rem, 44rem); margin: 0 auto; padding-bottom: clamp(2rem, 7vw, 5rem); }
 header { margin-bottom: 1.75rem; text-align: center; }
+.title-banner {
+  padding: clamp(.35rem, 1vw, .75rem) 1rem;
+  background: #131313 url("images/test_card.svg") center / 100% 100% no-repeat;
+}
 h1 {
+  display: inline-block;
   margin: 0;
+  padding: .1em .25em;
+  color: #fff;
   font-family: 'Share Tech Mono', monospace;
   font-size: clamp(2.5rem, 10vw, 5.5rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.1;
 }
+header p { padding-inline: 1rem; }
 header p, #status { color: var(--light-yellow); }
 .camera, .result { background: var(--panel-blue); border: 1px solid var(--border-blue); border-radius: 1.25rem; padding: clamp(.75rem, 3vw, 1.25rem); }
 .viewfinder {

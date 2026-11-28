@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TreeOrMe</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&amp;display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script defer src="{{ url_for('static', filename='camera.js') }}"></script>
 </head>
@@ -12,11 +13,13 @@
     <img src="{{ url_for('static', filename='images/logo_nobg.svg') }}"
          alt="BioTrain.TV, Babraham Bioinformatics" width="500" height="132">
   </div>
-  <main>
-    <header>
+  <header>
+    <div class="title-banner">
       <h1>TreeOrMe</h1>
-      <p>Christmas tree or person? Take a photo to find out.</p>
-    </header>
+    </div>
+    <p>Christmas tree or person? Take a photo to find out.</p>
+  </header>
+  <main>
     <section class="camera" aria-label="Webcam">
       <div class="viewfinder">
         <video id="preview" autoplay playsinline muted hidden aria-label="Live camera preview"></video>
