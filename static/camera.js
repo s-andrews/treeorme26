@@ -187,7 +187,8 @@ capture.addEventListener('click', async () => {
     targetScore = prediction.label === 'Person' ? prediction.confidence : 100 - prediction.confidence;
     await pointerFinished;
     if (request !== controller) return;
-    result.textContent = `I'm ${prediction.confidence}% confident this is a ${prediction.label.toLowerCase()}`;
+    document.querySelector('#result-confidence').textContent = `${prediction.confidence}%`;
+    document.querySelector('#result-prediction').textContent = prediction.label.toLowerCase();
     result.hidden = false;
     status.textContent = '';
   } catch (error) {

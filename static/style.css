@@ -48,14 +48,26 @@ h1 {
 header p { padding-inline: 1rem; }
 header p, #status { color: var(--light-yellow); }
 .camera, .score { background: var(--panel-blue); border: 1px solid var(--border-blue); border-radius: 1.25rem; padding: clamp(.75rem, 3vw, 1.25rem); }
-.score { display: grid; align-content: center; justify-items: center; text-align: center; }
-.score-gauge { position: relative; width: min(100%, 52vh); }
+.score {
+  display: grid;
+  grid-template: auto minmax(7rem, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+.score-gauge {
+  position: relative;
+  width: min(100%, 52vh);
+  /* Leave out the transparent space below the artwork. */
+  aspect-ratio: 1254 / 965;
+  overflow: hidden;
+}
 .score-gauge img { display: block; width: 100%; height: auto; }
+.score-gauge > img { position: absolute; top: 0; left: 0; }
 .score-pointer {
   position: absolute;
   /* Scale pivot in the 1254px square image. Render the pointer at quarter scale. */
   left: calc(100% * 620 / 1254);
-  top: calc(100% * 887 / 1254);
+  top: calc(100% * 887 / 965);
   width: calc(100% * 2172 / 4 / 1254);
   transform-origin: top left;
   transform: rotate(calc((clamp(0, var(--score, 50), 100) - 100) * 1.8deg));
@@ -83,5 +95,18 @@ button.secondary { background: transparent; border-color: var(--yellow); color: 
 button:disabled { opacity: .65; cursor: default; }
 button:focus-visible { outline: 3px solid var(--light-yellow); outline-offset: 3px; }
 #status:empty { margin: 0; }
-.result { margin: 1rem 0 0; }
+.result {
+  align-self: center;
+  margin: 0;
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.1;
+  transform-origin: center;
+  animation: reveal-result 1.25s ease-in-out both;
+}
+.result strong { font-size: 1.22em; font-weight: 400; }
+@keyframes reveal-result {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
 
