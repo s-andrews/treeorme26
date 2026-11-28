@@ -7,6 +7,8 @@ const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const gauge = document.querySelector('.score-gauge');
+const modelMessage = document.querySelector('#model-message');
+const modelDots = document.querySelector('#model-dots');
 const narrowScreen = window.matchMedia('(max-width: 42rem)');
 const tabList = document.querySelector('.panel-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
@@ -59,6 +61,11 @@ updatePanelLayout();
 
 function setScore(score) {
   gauge.style.setProperty('--score', score);
+}
+
+function setModelMessage(message) {
+  modelMessage.textContent = message;
+  modelDots.hidden = message !== 'Testing';
 }
 
 function settlingScore(target, elapsed, sweep) {
@@ -138,6 +145,7 @@ function closeCamera() {
   request?.abort();
   request = undefined;
   setScore(50);
+  setModelMessage('Model Ready');
   stream?.getTracks().forEach(track => track.stop());
   stream = undefined;
   video.srcObject = null;
@@ -200,6 +208,7 @@ capture.addEventListener('click', async () => {
     capture.textContent = 'Test Photo';
     status.textContent = '';
     setScore(50);
+    setModelMessage('Model Ready');
     return;
   }
   if (!video.videoWidth || !stream) return;
@@ -208,6 +217,7 @@ capture.addEventListener('click', async () => {
   result.hidden = true;
   const controller = new AbortController();
   request = controller;
+  setModelMessage('Testing');
   let targetScore;
   const pointerFinished = sweepPointer(controller.signal, () => targetScore);
 
@@ -237,12 +247,14 @@ capture.addEventListener('click', async () => {
     document.querySelector('#result-confidence').textContent = `${displayedConfidence}%`;
     document.querySelector('#result-prediction').textContent =
       prediction.label === 'Christmas tree' ? 'Christmas Tree' : prediction.label;
+    setModelMessage('Finished!');
     result.hidden = false;
     status.textContent = '';
   } catch (error) {
     if (request === controller) {
       controller.abort();
       setScore(50);
+      setModelMessage('Model Ready');
       selectPanel(0, true);
       status.textContent = error instanceof TypeError
         ? 'Could not reach the classifier. Check that TreeOrMe is running and try again.'

@@ -67,12 +67,36 @@ h1 {
 .score-gauge {
   position: relative;
   width: min(100%, 52vh);
+  container-type: inline-size;
   /* Leave out the transparent space below the artwork. */
   aspect-ratio: 1254 / 965;
   overflow: hidden;
 }
 .score-gauge img { display: block; width: 100%; height: auto; }
 .score-gauge > img { position: absolute; top: 0; left: 0; }
+.model-display {
+  position: absolute;
+  inset: 3% 8% auto;
+  height: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  background: #000;
+  color: #72ff63;
+  border: 2px solid currentColor;
+  border-radius: .6rem;
+  font: 400 clamp(.75rem, 7cqi, 1.9rem)/1 'Share Tech Mono', monospace;
+  white-space: nowrap;
+}
+#model-dots { animation: model-dots 1.25s steps(3, end) infinite; }
+@keyframes model-dots {
+  from { clip-path: inset(0 100% 0 0); }
+  75%, to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #model-dots { animation: none; }
+}
 .score-pointer {
   position: absolute;
   /* Scale pivot in the 1254px square image. Render the pointer at quarter scale. */
