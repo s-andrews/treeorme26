@@ -7,6 +7,7 @@ const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const gauge = document.querySelector('.score-gauge');
+const predictUrl = document.querySelector('main').dataset.predictUrl;
 const modelMessage = document.querySelector('#model-message');
 const modelDots = document.querySelector('#model-dots');
 const modelDotSlots = [...modelDots.children];
@@ -268,7 +269,7 @@ capture.addEventListener('click', async () => {
     if (!blob) throw new Error('The photo could not be captured.');
     const data = new FormData();
     data.append('image', blob, 'webcam.jpg');
-    const response = await fetch('/predict', {
+    const response = await fetch(predictUrl, {
       method: 'POST', body: data, signal: controller.signal,
     });
     const prediction = await response.json();

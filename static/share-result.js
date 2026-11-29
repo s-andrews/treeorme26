@@ -10,6 +10,7 @@ const resultSharing = (() => {
   let file;
   let generation = 0;
   let background;
+  let banner;
 
   function drawCentered(context, image, x, y, width, height, cover = false) {
     const sourceWidth = image.naturalWidth || image.width;
@@ -53,9 +54,16 @@ const resultSharing = (() => {
       if (!background) {
         background = new Image();
         background.src = actions.dataset.background;
+        banner = new Image();
+        banner.src = actions.dataset.banner;
       }
-      await Promise.all([logo.decode(), scale.decode(), pointer.decode(), background.decode()]);
-      await document.fonts?.load('56px "Lilita One"').catch(() => {});
+      await Promise.all([logo, scale, pointer, background, banner].map(image => image.decode()));
+      if (document.fonts) {
+        await Promise.allSettled([
+          document.fonts.load('56px "Lilita One"'),
+          document.fonts.load('80px "Share Tech Mono"'),
+        ]);
+      }
       if (current !== generation) return;
 
       const card = document.createElement('canvas');
@@ -63,17 +71,24 @@ const resultSharing = (() => {
       const context = card.getContext('2d');
       drawCentered(context, background, 0, 0, 1080, 1080, true);
       drawCentered(context, logo, 64, 45, 952, 144);
-      context.fillStyle = '#08082f';
-      context.fillRect(48, 240, 472, 472);
-      drawCentered(context, photo, 48, 240, 472, 472);
-      drawGauge(context, 550, 230, 482, score);
-
+      context.drawImage(banner, 0, 205, 1080, 100);
       context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillStyle = '#fff';
+      context.font = '80px "Share Tech Mono", monospace';
+      context.fillText('TreeOrMe', 540, 255);
+
+      context.fillStyle = '#08082f';
+      context.fillRect(48, 330, 472, 472);
+      drawCentered(context, photo, 48, 330, 472, 472);
+      drawGauge(context, 550, 325, 482, score);
+
+      context.textBaseline = 'alphabetic';
       context.fillStyle = '#ffd42a';
       context.font = '56px "Lilita One", "Trebuchet MS", sans-serif';
-      context.fillText(`I'm ${confidence}% confident`, 540, 845, 960);
+      context.fillText(`I'm ${confidence}% confident`, 540, 890, 960);
       context.font = '72px "Lilita One", "Trebuchet MS", sans-serif';
-      context.fillText(`this is a ${label}`, 540, 935, 960);
+      context.fillText(`this is a ${label}`, 540, 980, 960);
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
       if (current !== generation) return;

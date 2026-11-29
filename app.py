@@ -9,6 +9,9 @@ from waitress import serve
 
 from image_features import extract_features, thumbnail
 
+URL_PREFIX = "/treeorme"
+DEFAULT_PORT = 5050
+
 
 def create_app():
     model_path = Path(__file__).with_name("treeorme.joblib")
@@ -16,10 +19,10 @@ def create_app():
         raise FileNotFoundError("Run train.ipynb to generate treeorme.joblib.")
     model = joblib.load(model_path)
 
-    app = Flask(__name__)
+    app = Flask(__name__, static_url_path=f"{URL_PREFIX}/static")
     app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
-    @app.get("/")
+    @app.get(f"{URL_PREFIX}/")
     def index():
         return render_template("index.html")
 
@@ -27,7 +30,7 @@ def create_app():
     def too_large(_error):
         return jsonify(error="The image exceeds the 2 MB limit."), 413
 
-    @app.post("/predict")
+    @app.post(f"{URL_PREFIX}/predict")
     def predict():
         upload = request.files.get("image")
         if upload is None:
@@ -52,6 +55,7 @@ def create_app():
 
 
 if __name__ == "__main__":
-    print("TreeOrMe is available at http://localhost:8000", flush=True)
-    serve(create_app(), host="127.0.0.1", port=8000)
+    app = create_app()
+    print(f"TreeOrMe is available at http://localhost:{DEFAULT_PORT}{URL_PREFIX}/", flush=True)
+    serve(app, host="127.0.0.1", port=DEFAULT_PORT)
 

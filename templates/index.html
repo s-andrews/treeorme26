@@ -19,7 +19,7 @@
       <h1>TreeOrMe</h1>
     </div>
   </header>
-  <main>
+  <main data-predict-url="{{ url_for('predict') }}">
     <div class="panel-tabs" role="tablist" aria-label="TreeOrMe steps" hidden>
       <button id="camera-tab" type="button" role="tab" aria-controls="camera-panel" aria-selected="true">1. Take a Photo</button>
       <button id="test-tab" type="button" role="tab" aria-controls="test-panel" aria-selected="false" tabindex="-1">2. Test if it's a Tree or a Person</button>
@@ -63,7 +63,8 @@
       </section>
     </div>
     <div id="result-actions" class="result-actions"
-         data-background="{{ url_for('static', filename='images/sonic_background.png') }}" hidden>
+         data-background="{{ url_for('static', filename='images/sonic_background.png') }}"
+         data-banner="{{ url_for('static', filename='images/test_card.svg') }}" hidden>
       <button id="share-result" type="button" hidden>Share Result</button>
       <button id="download-result" type="button" hidden disabled>Download Image</button>
       <p id="share-status" role="status"></p>
