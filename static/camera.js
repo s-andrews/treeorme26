@@ -3,6 +3,7 @@ const frame = document.querySelector('#frame');
 const placeholder = document.querySelector('#placeholder');
 const start = document.querySelector('#start');
 const capture = document.querySelector('#capture');
+const switchCamera = document.querySelector('#switch-camera');
 const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
@@ -18,6 +19,7 @@ const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
 
 let stream;
+let cameraDevices = [];
 let cameraAttempt;
 let request;
 let activePanel = 0;
@@ -181,8 +183,9 @@ function closeCamera() {
   setModelMessage('Model Ready');
   stream?.getTracks().forEach(track => track.stop());
   stream = undefined;
+  cameraDevices = [];
   video.srcObject = null;
-  video.hidden = frame.hidden = capture.hidden = stop.hidden = result.hidden = true;
+  video.hidden = frame.hidden = capture.hidden = switchCamera.hidden = stop.hidden = result.hidden = true;
   resultSharing.reset();
   placeholder.hidden = start.hidden = false;
   start.disabled = false;
@@ -191,39 +194,60 @@ function closeCamera() {
   status.textContent = '';
 }
 
-start.addEventListener('click', async () => {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    status.textContent = 'Camera access requires a supported browser on localhost or HTTPS.';
+async function openCamera(constraints, attempt) {
+  const openedStream = await navigator.mediaDevices.getUserMedia({
+    video: { ...constraints, width: { ideal: 1280 } },
+    audio: false,
+  });
+  if (cameraAttempt !== attempt) {
+    openedStream.getTracks().forEach(track => track.stop());
     return;
   }
 
+  stream = openedStream;
+  stream.getVideoTracks().forEach(track =>
+    track.addEventListener('ended', () => {
+      if (stream !== openedStream) return;
+      closeCamera();
+      status.textContent = 'The camera disconnected.';
+      selectPanel(0);
+    }),
+  );
+  video.srcObject = stream;
+  await video.play();
+}
+
+async function activateCamera(constraints, previousCamera) {
   start.disabled = true;
+  capture.disabled = switchCamera.disabled = true;
   const attempt = Symbol();
   cameraAttempt = attempt;
-  status.textContent = 'Waiting for Camera...';
+  stream?.getTracks().forEach(track => track.stop());
+  stream = undefined;
+  video.srcObject = null;
+  status.textContent = previousCamera ? 'Switching Camera...' : 'Waiting for Camera...';
+
   try {
-    const openedStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 } },
-      audio: false,
-    });
-    if (cameraAttempt !== attempt) {
-      openedStream.getTracks().forEach(track => track.stop());
-      return;
+    let message = '';
+    try {
+      await openCamera(constraints, attempt);
+    } catch (error) {
+      if (cameraAttempt !== attempt) return;
+      if (!previousCamera) throw error;
+      stream?.getTracks().forEach(track => track.stop());
+      stream = undefined;
+      await openCamera(previousCamera, attempt);
+      message = 'Could not switch cameras. The previous camera is active.';
     }
-    stream = openedStream;
-    stream.getVideoTracks().forEach(track =>
-      track.addEventListener('ended', () => {
-        closeCamera();
-        status.textContent = 'The camera disconnected.';
-        selectPanel(0);
-      }),
-    );
-    video.srcObject = stream;
-    await video.play();
     if (cameraAttempt !== attempt) return;
+    // Device labels and IDs may only be available after permission is granted.
+    const devices = await navigator.mediaDevices.enumerateDevices?.().catch(() => []);
+    if (cameraAttempt !== attempt) return;
+    cameraDevices = (devices ?? []).filter(device => device.kind === 'videoinput');
     video.hidden = capture.hidden = stop.hidden = false;
+    switchCamera.hidden = cameraDevices.length < 2;
     start.hidden = placeholder.hidden = true;
-    status.textContent = '';
+    status.textContent = message;
   } catch (error) {
     if (cameraAttempt !== attempt) return;
     closeCamera();
@@ -231,7 +255,32 @@ start.addEventListener('click', async () => {
       ? 'Camera access was denied. Allow access in your browser and try again.'
       : 'The camera could not be started. Check that a camera is connected and available.';
   } finally {
-    if (cameraAttempt === attempt) start.disabled = false;
+    if (cameraAttempt === attempt) start.disabled = capture.disabled = switchCamera.disabled = false;
+  }
+}
+
+start.addEventListener('click', () => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    status.textContent = 'Camera access requires a supported browser on localhost or HTTPS.';
+    return;
+  }
+  return activateCamera({ facingMode: 'user' });
+});
+
+switchCamera.addEventListener('click', () => {
+  const track = stream?.getVideoTracks()[0];
+  if (!track || cameraDevices.length < 2 || !frame.hidden) return;
+
+  const { facingMode, deviceId } = track.getSettings();
+  const activeIndex = cameraDevices.findIndex(device => device.deviceId === deviceId);
+  const nextDevice = cameraDevices[(activeIndex + 1) % cameraDevices.length];
+  const previousCamera = deviceId ? { deviceId: { exact: deviceId } } : { facingMode };
+  if (facingMode === 'user' || facingMode === 'environment') {
+    const opposite = facingMode === 'user' ? 'environment' : 'user';
+    return activateCamera({ facingMode: { exact: opposite } }, previousCamera);
+  }
+  if (nextDevice.deviceId) {
+    return activateCamera({ deviceId: { exact: nextDevice.deviceId } }, previousCamera);
   }
 });
 
@@ -240,6 +289,7 @@ capture.addEventListener('click', async () => {
     frame.hidden = result.hidden = true;
     resultSharing.reset();
     video.hidden = false;
+    switchCamera.hidden = cameraDevices.length < 2;
     capture.textContent = 'Test Photo';
     status.textContent = '';
     setScore(50);
@@ -263,6 +313,7 @@ capture.addEventListener('click', async () => {
     frame.getContext('2d').drawImage(video, 0, 0, frame.width, frame.height);
     video.hidden = true;
     frame.hidden = false;
+    switchCamera.hidden = true;
     selectPanel(1, true);
 
     const blob = await new Promise(resolve => frame.toBlob(resolve, 'image/jpeg', 0.9));
