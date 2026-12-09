@@ -18,6 +18,7 @@ body {
   background: var(--page-blue) url("images/sonic_background.png") center top / cover no-repeat;
 }
 .brand { padding: clamp(.75rem, 2.5vw, 1.5rem); }
+.brand a { display: block; width: fit-content; max-width: 100%; }
 .brand img { display: block; width: clamp(12rem, 44vw, 21rem); max-width: 100%; height: auto; }
 main {
   display: grid;
