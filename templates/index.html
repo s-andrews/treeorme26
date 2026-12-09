@@ -18,6 +18,31 @@
     <div class="title-banner">
       <h1>TreeOrMe</h1>
     </div>
+    <div class="about">
+      <button id="about-toggle" type="button" aria-expanded="false" aria-controls="about-panel">What even is this???</button>
+      <div id="about-panel" class="about-panel" inert>
+        <div class="about-panel-inner">
+          <div class="about-panel-content">
+            <p>It's a machine learning model doing image classification!</p>
+            <p>It is useful? ...Not particularly.</p>
+            <p>It is accurate? ...Kind of - I mean it mostly works.</p>
+            <p>So why does it exist??</p>
+            <p>This system exists because it's something we've been playing with for about 4 years now.  We were going to make
+              it to promote our machine learning course, then we were just going to do it for fun, but each time we got a bit
+              stuck and ran out of time.</p>
+            <p>This year we used this as an example for our course on Writing and Developing Code with AI assistance,
+              and it was up and running in less than an hour.  The whole thing was done in a couple of days.</p>
+            <p>The world has changed, and the way we write code will never be the same.  To get started on this journey come and
+              join us on one of our AI focussed courses in 2027.
+            </p>
+            <ul>
+              <li><a href="/courses/ai_intro" target="_course">Introduction to AI concepts and Practice</a></li>
+              <li><a href="/courses/ai_coding" target="_course">Writing and Developing Code with AI Assistance</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   </header>
   <main data-predict-url="{{ url_for('predict') }}">
     <div class="panel-tabs" role="tablist" aria-label="TreeOrMe steps" hidden>

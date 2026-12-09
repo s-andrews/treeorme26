@@ -17,6 +17,14 @@ const narrowScreen = window.matchMedia('(max-width: 42rem)');
 const tabList = document.querySelector('.panel-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+const aboutToggle = document.querySelector('#about-toggle');
+const aboutPanel = document.querySelector('#about-panel');
+
+aboutToggle.addEventListener('click', () => {
+  const expanded = aboutToggle.getAttribute('aria-expanded') === 'true';
+  aboutToggle.setAttribute('aria-expanded', String(!expanded));
+  aboutPanel.inert = expanded;
+});
 
 let stream;
 let cameraDevices = [];

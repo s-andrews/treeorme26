@@ -18,7 +18,7 @@ body {
   background: var(--page-blue) url("images/sonic_background.png") center top / cover no-repeat;
 }
 .brand { padding: clamp(.75rem, 2.5vw, 1.5rem); }
-.brand img { display: block; width: clamp(20rem, 64vw, 31rem); max-width: 100%; height: auto; }
+.brand img { display: block; width: clamp(12rem, 44vw, 21rem); max-width: 100%; height: auto; }
 main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -42,17 +42,42 @@ main {
   .panel[role="tabpanel"] > .panel-title { display: none; }
 }
 header { margin-bottom: 1.75rem; text-align: center; }
+.about { width: min(100% - 2rem, 68rem); margin: 1rem auto 0; }
+#about-toggle { padding: .75rem 1.25rem; font-size: 1.125rem; }
+.about-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .35s ease-in-out;
+}
+#about-toggle[aria-expanded="true"] + .about-panel { grid-template-rows: 1fr; }
+.about-panel-inner { min-height: 0; overflow: hidden; }
+.about-panel-content {
+  margin: .75rem 0 0;
+  padding: 1rem;
+  border: 2px solid var(--yellow);
+  border-radius: .75rem;
+  background: var(--page-blue);
+  color: var(--yellow);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.about-panel-content p { margin: 0; }
+.about-panel-content p + p { margin-top: .75rem; }
+@media (prefers-reduced-motion: reduce) {
+  .about-panel { transition: none; }
+}
 .title-banner {
-  padding: clamp(.35rem, 1vw, .75rem) 1rem;
+  padding: .2rem 1rem;
   background: #131313 url("images/test_card.svg") center / 100% 100% no-repeat;
 }
 h1 {
   display: inline-block;
   margin: 0;
-  padding: .1em .25em;
+  padding-inline: .25em;
   color: #fff;
   font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(2.5rem, 10vw, 5.5rem);
+  font-size: clamp(2rem, 8vw, 4rem);
   font-weight: 400;
   line-height: 1.1;
 }
