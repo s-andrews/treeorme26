@@ -47,9 +47,13 @@ header { margin-bottom: 1.75rem; text-align: center; }
 .about-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows .35s ease-in-out;
+  opacity: 0;
+  transition: grid-template-rows .55s ease-in-out, opacity .55s ease-in-out;
 }
-#about-toggle[aria-expanded="true"] + .about-panel { grid-template-rows: 1fr; }
+#about-toggle[aria-expanded="true"] + .about-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
 .about-panel-inner { min-height: 0; overflow: hidden; }
 .about-panel-content {
   margin: .75rem 0 0;
@@ -64,9 +68,6 @@ header { margin-bottom: 1.75rem; text-align: center; }
 }
 .about-panel-content p { margin: 0; }
 .about-panel-content p + p { margin-top: .75rem; }
-@media (prefers-reduced-motion: reduce) {
-  .about-panel { transition: none; }
-}
 .title-banner {
   padding: .2rem 1rem;
   background: #131313 url("images/test_card.svg") center / 100% 100% no-repeat;
